@@ -1,11 +1,11 @@
 {
-  "name": "whitebox-adnetworks-google",
+  "name": "whitebox-pro-adnetworks-google",
   "version": "0.1.0",
   "description": "WhiteBox ad-network: Google GA4 (Measurement Protocol server-side + gtag client-side). Self-contained — event map, signals, server adapter, browser pixel.",
   "license": "UNLICENSED",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/almero-digital-marketing/whitebox-adnetworks-google.git"
+    "url": "git+https://github.com/almero-digital-marketing/whitebox-pro-adnetworks-google.git"
   },
   "type": "module",
   "main": "./src/index.js",
@@ -23,7 +23,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "whitebox-adnetworks": "^0.1.0"
+    "whitebox-pro-adnetworks": "^0.1.0"
   },
   "devDependencies": {
     "vitest": "^2.0.0"

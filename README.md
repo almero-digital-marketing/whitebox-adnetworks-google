@@ -1,12 +1,12 @@
-# whitebox-adnetworks-google
+# whitebox-pro-adnetworks-google
 
 Google GA4 as a self-contained WhiteBox ad-network: the canonical→GA4 event map +
 signals ([spec.js](src/spec.js)), the **Measurement Protocol** server adapter
 ([index.js](src/index.js)), and the **gtag** client mapper ([client.js](src/client.js)).
 
 ```js
-import { google } from 'whitebox-adnetworks-google'          // server MP
-import { google } from 'whitebox-adnetworks-google/client'   // client gtag
+import { google } from 'whitebox-pro-adnetworks-google'          // server MP
+import { google } from 'whitebox-pro-adnetworks-google/client'   // client gtag
 ```
 
 > **GA4 has no pixel↔MP `event_id` dedup.** Fire GA4 on ONE side — client `gtag`

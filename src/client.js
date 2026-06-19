@@ -4,7 +4,7 @@
 // fire GA4 on ONE side only (client gtag here, OR the server MP adapter, not both
 // for the same events; purchases can dedupe server-side via transaction_id).
 
-import { cookie, param, removeUndefined, toItems } from 'whitebox-adnetworks/browser'
+import { cookie, param, removeUndefined, toItems } from 'whitebox-pro-adnetworks/browser'
 import { name, events } from './spec.js'
 
 function map(p) {
