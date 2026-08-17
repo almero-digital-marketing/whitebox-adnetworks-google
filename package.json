@@ -1,6 +1,6 @@
 {
   "name": "whitebox-pro-adnetworks-google",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "WhiteBox ad-network: Google GA4 (Measurement Protocol server-side + gtag client-side). Self-contained — event map, signals, server adapter, browser pixel.",
   "license": "UNLICENSED",
   "repository": {
