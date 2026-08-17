@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { google as server } from '../src/index.js'
 import { google as client } from '../src/client.js'
+import { signals } from '../src/spec.js'
 
 describe('google server (GA4 MP)', () => {
   it('is eligible only with creds', () => {
@@ -39,5 +40,48 @@ describe('google client (gtag)', () => {
   it('parses _ga into ga_client_id', () => {
     document.cookie = '_ga=GA1.1.333.444'
     expect(client().collect().ga_client_id).toBe('333.444')
+  })
+})
+
+describe('google client — click ids', () => {
+  const store = {}
+  beforeEach(() => {
+    for (const k of Object.keys(store)) delete store[k]
+    window.localStorage = {
+      getItem: k => (k in store ? store[k] : null),
+      setItem: (k, v) => { store[k] = String(v) },
+      removeItem: k => { delete store[k] },
+    }
+    window.gtag = vi.fn()
+  })
+
+  const at = (search) => { window.location = { search }; return client().collect() }
+
+  it('collects gclid, and wbraid/gbraid — what Google sends when tracking is consent-limited', () => {
+    // These two were declared nowhere and read nowhere, so web-to-app and iOS
+    // campaigns landed with no attribution path at all.
+    expect(at('?gclid=G1').gclid).toBe('G1')
+    expect(at('?wbraid=W1').wbraid).toBe('W1')
+    expect(at('?gbraid=B1').gbraid).toBe('B1')
+  })
+
+  it('still has the click id after the visitor leaves the landing page', () => {
+    // The case that matters: a conversion is almost never on the landing page, and
+    // read from the URL alone the id is simply gone by then.
+    at('?gclid=G1')
+    expect(at('').gclid).toBe('G1')
+  })
+
+  it('omits an id the visit never carried', () => {
+    const sig = at('?gclid=G1')
+    expect(sig.wbraid).toBeUndefined()
+    expect(sig.gbraid).toBeUndefined()
+  })
+
+  it('declares them as click ids in the spec, which is what gets persisted', () => {
+    const clickIds = signals.filter(s => s.clickId).map(s => s.name).sort()
+    expect(clickIds).toEqual(['gbraid', 'gclid', 'wbraid'])
+    // the _ga cookie is a signal but NOT a click id
+    expect(signals.find(s => s.key === 'ga_client_id').clickId).toBeUndefined()
   })
 })

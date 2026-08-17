@@ -4,8 +4,8 @@
 // fire GA4 on ONE side only (client gtag here, OR the server MP adapter, not both
 // for the same events; purchases can dedupe server-side via transaction_id).
 
-import { cookie, param, removeUndefined, toItems } from 'whitebox-pro-adnetworks/browser'
-import { name, events } from './spec.js'
+import { cookie, stickyParam, removeUndefined, toItems } from 'whitebox-pro-adnetworks/browser'
+import { name, events, signals } from './spec.js'
 
 function map(p) {
   const items = toItems(p)
@@ -29,8 +29,19 @@ function gaClientId() {
 export function google() {
   return {
     name,
+    // The declarative spec travels WITH the descriptor, so a consumer can ask what
+    // this network collects without importing its spec module separately.
+    signals,
     present: () => typeof window !== 'undefined' && typeof window.gtag === 'function',
-    collect: () => removeUndefined({ ga_client_id: gaClientId(), gclid: param('gclid') }),
+    // stickyParam, not param: a conversion almost never happens on the page the
+    // click landed on, and the raw URL parameter is gone by then. wbraid/gbraid
+    // are what Google sends in place of gclid when tracking is consent-limited.
+    collect: () => removeUndefined({
+      ga_client_id: gaClientId(),
+      gclid: stickyParam('gclid'),
+      wbraid: stickyParam('wbraid'),
+      gbraid: stickyParam('gbraid'),
+    }),
     fire(kind, event, payload) {
       window.gtag('event', kind === 'custom' ? event : (events[event] || event), map(payload))
     },
